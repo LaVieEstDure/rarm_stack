@@ -9,7 +9,7 @@ preview = ["pixi-build"]
 
 [target.unix.activation]
 # For activation scripts, we use bash for Unix-like systems
-scripts = ["install/setup.bash"]
+scripts = ["ros_ws/install/setup.sh"]
 
 [dependencies]
 # ROS 2 Humble desktop: rclpy, rclcpp, rviz2, rqt, tf2, turtlesim, etc.
@@ -42,6 +42,7 @@ ros-humble-pilz-industrial-motion-planner = "*"
 ros-humble-moveit-ros-perception = "*"
 ros-humble-moveit-simple-controller-manager = "*"
 
+rarm_osc = { path = "./ros_ws/src/rarm_osc/" }
 # ros-humble-openarm-can = { path = "./ros_ws/src/openarm_can/package.xml" }
 # ros-humble-openarm-description = { path = "./ros_ws/src/openarm_description/package.xml" }
 # # ros-humble-openarm = { path = "./ros_ws/src/openarm_ros2/openarm/package.xml" }
@@ -52,4 +53,4 @@ ros-humble-moveit-simple-controller-manager = "*"
 
 [tasks]
 # build-openarm-can = "pixi build --path ./ros_ws/src/openarm_can"
-build = { cmd = "colcon build --symlink-install" }
+build = { cmd = "colcon build --symlink-install", cwd = "ros_ws" }
