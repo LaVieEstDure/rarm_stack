@@ -115,7 +115,8 @@ class ArmOSC:
     def step(self, q_meas: np.ndarray, dt: float, target) -> np.ndarray:
         if self.q_ref is None or np.max(np.abs(q_meas[:7] - self.q_ref)) > RESYNC:
             if self.q_ref is not None:
-                print(f"[osc] reference drifted > {RESYNC} rad from measured: resync", flush=True)
+                print(
+                    f"[osc] reference drifted > {RESYNC} rad from measured: resync", flush=True)
             self.reset(q_meas)
         pos_des, quat_des = target if target is not None else self.home_pose
 
@@ -125,7 +126,8 @@ class ArmOSC:
         a_task = -self.kp * err - self.kd * (jac @ qd)
 
         m_inv = np.linalg.inv(mass)
-        lam = np.linalg.inv(jac @ m_inv @ jac.T + 1e-6 * np.eye(6))  # damped near singularities
+        lam = np.linalg.inv(jac @ m_inv @ jac.T + 1e-6 *
+                            np.eye(6))  # damped near singularities
         j_bar = m_inv @ jac.T @ lam
         a_null = -self.kp_j * (q - self.q_rest) - self.kd_j * qd
         qdd = j_bar @ a_task + (np.eye(7) - j_bar @ jac) @ a_null
@@ -162,7 +164,8 @@ def main() -> None:
         eid = event["id"]
         if eid.startswith("target_pose_"):
             v = np.asarray(event["value"], dtype=np.float64)
-            arms[eid.removeprefix("target_pose_")].target = (v[:3], v[3:7] / np.linalg.norm(v[3:7]))
+            arms[eid.removeprefix("target_pose_")].target = (
+                v[:3], v[3:7] / np.linalg.norm(v[3:7]))
             continue
         if not eid.startswith("state_"):
             continue

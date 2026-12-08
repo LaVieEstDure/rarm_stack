@@ -26,6 +26,9 @@ nodes:
       state_right: robot/state_right
       state_left: robot/state_left
 
+  # Rerun visualisation (rarm-viz) is off for now: uncomment to enable.
+  # It plots measured vs commanded joints; VIZ_ROBOT=1 / VIZ_CAMERAS=1 add the
+  # 3D robot and cameras (the 3D robot makes the viewer fall behind over time).
   - id: viz
     path: rarm-viz
     inputs:

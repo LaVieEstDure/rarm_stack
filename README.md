@@ -1,7 +1,7 @@
 # Rarmstack
 
 A [dora-rs](https://dora-rs.ai) manipulation stack for a bimanual **Anvil OpenArm v1**: the same
-dataflow drives the real arms or a MuJoCo simulation, with Rerun visualisation.
+dataflow drives the real arms or a MuJoCo simulation, with optional Rerun visualisation.
 
 ```
              ┌──────────── robot (ROBOT=sim|real) ────────────┐
@@ -45,8 +45,13 @@ prints the flattened graph.
 | `ROBOT` | `sim` | `modules/robot-$ROBOT.yaml` |
 | `CONTROLLER` | `scripted` | `modules/controller-$CONTROLLER.yaml` |
 | `SIM_VIEWER` / `SIM_RENDER` | `1` | MuJoCo viewer window / camera rendering |
+| `VIZ_ROBOT` / `VIZ_CAMERAS` | `0` | Rerun: add the 3D robot / camera images to the joint plots |
 | `RERUN_MODE` | `spawn` | `spawn` a viewer, `connect` to `RERUN_ADDR`, or `save` to `RERUN_FILE` |
 | `MUJOCO_GL` | | `egl` for headless rendering |
+
+The Rerun node (`rarm-viz`) is commented out in `dataflow.yaml` for now; uncomment it to get
+measured-vs-commanded joint plots. Animating the 3D robot (`VIZ_ROBOT=1`) makes the viewer fall
+further and further behind real time, so it's off by default.
 
 Each node documents its inputs, outputs and parameters in its module docstring
 (`src/rarm/nodes/*.py`).
