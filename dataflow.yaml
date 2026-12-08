@@ -1,0 +1,40 @@
+# Rarmstack main dataflow.
+#
+#   ROBOT=sim|real               modules/robot-$ROBOT.yaml        (default: sim)
+#   CONTROLLER=scripted|osc      modules/controller-$CONTROLLER.yaml (default: scripted)
+#
+# Run it with scripts/run, which expands those variables (dora doesn't expand
+# env vars in `module:` paths) and then calls `dora run`:
+#
+#   ROBOT=sim CONTROLLER=osc scripts/run
+#
+# Every robot module has the same inputs/outputs, and so does every controller
+# module, so nothing outside modules/ knows whether it's talking to hardware.
+
+nodes:
+  - id: robot
+    module: modules/robot-${ROBOT:-sim}.yaml
+    inputs:
+      # State sampling / control rate: 250 Hz.
+      tick: dora/timer/millis/4
+      position_right: controller/position_right
+      position_left: controller/position_left
+
+  - id: controller
+    module: modules/controller-${CONTROLLER:-scripted}.yaml
+    inputs:
+      state_right: robot/state_right
+      state_left: robot/state_left
+
+  - id: viz
+    path: rarm-viz
+    inputs:
+      # queue_size 1: viz keeps up with the latest value and drops the rest.
+      state_right: {source: robot/state_right, queue_size: 1}
+      state_left: {source: robot/state_left, queue_size: 1}
+      position_right: {source: controller/position_right, queue_size: 1}
+      position_left: {source: controller/position_left, queue_size: 1}
+      camera_wrist_right: {source: robot/camera_wrist_right, queue_size: 1}
+      camera_wrist_left: {source: robot/camera_wrist_left, queue_size: 1}
+      camera_chest: {source: robot/camera_chest, queue_size: 1}
+      camera_waist: {source: robot/camera_waist, queue_size: 1}

@@ -1,0 +1,40 @@
+[project]
+name = "rarm"
+version = "0.1.0"
+description = "Rarmstack: a dora-rs manipulation stack for the (Anvil) OpenArm v1"
+readme = "README.md"
+requires-python = "==3.12.*"
+dependencies = [
+    "dora-rs-cli==1.2.0",
+    "dora-rs==1.2.0",
+    "mujoco>=3.3",
+    "numpy>=2",
+    "pillow",
+    "pyarrow",
+    "rerun-sdk==0.45.*",
+]
+
+[project.optional-dependencies]
+# Real hardware. openarm-can (pulled in by openarm-driver) builds from source
+# and needs CLI11 headers: `dnf install cli11-devel` / `apt install libcli11-dev`.
+hw = [
+    "dora-openarm==1.3.0",
+    "openarm-driver>=0.5.1",
+]
+
+[project.scripts]
+rarm-sim = "rarm.nodes.sim:main"
+rarm-scripted = "rarm.nodes.scripted:main"
+rarm-osc = "rarm.nodes.osc:main"
+rarm-viz = "rarm.nodes.viz:main"
+rarm-relay = "rarm.nodes.relay:main"
+
+[dependency-groups]
+dev = ["pytest>=8", "pyyaml", "ruff>=0.14"]
+
+[build-system]
+requires = ["uv_build>=0.10,<0.11"]
+build-backend = "uv_build"
+
+[tool.ruff]
+line-length = 100

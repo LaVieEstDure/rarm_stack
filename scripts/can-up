@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+# Bring up the OpenArm SocketCAN interfaces in CAN FD mode (1 Mbit/s nominal,
+# 5 Mbit/s data), as openarm-driver expects. Needs sudo.
+#
+#   scripts/can-up            # can0 can1
+#   scripts/can-up can2 can3
+set -euo pipefail
+
+BITRATE=${BITRATE:-1000000}
+DBITRATE=${DBITRATE:-5000000}
+ifaces=("$@")
+[ ${#ifaces[@]} -eq 0 ] && ifaces=(can0 can1)
+
+for i in "${ifaces[@]}"; do
+  if ! ip link show "$i" &>/dev/null; then
+    echo "can-up: no interface $i (is the USB-CAN adapter plugged in?)" >&2
+    exit 1
+  fi
+  sudo ip link set "$i" down
+  sudo ip link set "$i" type can bitrate "$BITRATE" dbitrate "$DBITRATE" fd on
+  sudo ip link set "$i" up
+  echo "$i up (fd, $BITRATE/$DBITRATE)"
+done

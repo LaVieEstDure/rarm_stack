@@ -1,0 +1,63 @@
+# ROBOT=real: both Anvil OpenArm v1 arms over SocketCAN via enactic's dora-openarm.
+# Needs `uv sync --extra hw` and CAN up (scripts/can-up).
+# Interface shared by all robot-*.yaml modules: keep them in sync.
+# `path: ../x` resolves to `x` on PATH: dora resolves module paths relative to the
+# module file (https://github.com/dora-rs/dora/issues/3826).
+module:
+  name: robot-real
+  inputs:
+    - tick
+    - position_right
+    - position_left
+  outputs:
+    - state_right
+    - state_left
+    - status_right
+    - status_left
+    - camera_wrist_right
+    - camera_wrist_left
+    - camera_chest
+    - camera_waist
+
+nodes:
+  # --start-on-startup runs the driver's start trajectory to the config's
+  # start pose. Alignment (default on) then walks the arm to the first commands
+  # in 0.001 rad steps, so a controller that starts far away can't jump.
+  - id: right
+    path: ../dora-openarm
+    args: --side right --config configs/anvil_openarm_v1.yaml --start-on-startup
+    inputs:
+      request_state: _mod/tick
+      move_position: _mod/position_right
+    outputs:
+      - state
+      - status
+
+  - id: left
+    path: ../dora-openarm
+    args: --side left --config configs/anvil_openarm_v1.yaml --start-on-startup
+    inputs:
+      request_state: _mod/tick
+      move_position: _mod/position_left
+    outputs:
+      - state
+      - status
+
+  # Renames the arms' outputs to the module interface.
+  - id: arms
+    path: ../rarm-relay
+    inputs:
+      state_right: right/state
+      state_left: left/state
+      status_right: right/status
+      status_left: left/status
+    outputs:
+      - state_right
+      - state_left
+      - status_right
+      - status_left
+      # No cameras wired up yet: declared, never sent.
+      - camera_wrist_right
+      - camera_wrist_left
+      - camera_chest
+      - camera_waist

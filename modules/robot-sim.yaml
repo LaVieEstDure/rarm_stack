@@ -1,0 +1,37 @@
+# ROBOT=sim: both arms and the cameras simulated in MuJoCo (rarm-sim).
+# Interface shared by all robot-*.yaml modules: keep them in sync.
+# `path: ../x` resolves to `x` on PATH: dora resolves module paths relative to the
+# module file (https://github.com/dora-rs/dora/issues/3826).
+module:
+  name: robot-sim
+  inputs:
+    - tick
+    - position_right
+    - position_left
+  outputs:
+    - state_right
+    - state_left
+    - status_right
+    - status_left
+    - camera_wrist_right
+    - camera_wrist_left
+    - camera_chest
+    - camera_waist
+
+nodes:
+  - id: mujoco
+    path: ../rarm-sim
+    # Viewer and cameras default on; set SIM_VIEWER=0 / SIM_RENDER=0 to disable.
+    inputs:
+      move_position_right: _mod/position_right
+      move_position_left: _mod/position_left
+      request_state: _mod/tick
+    outputs:
+      - state_right
+      - state_left
+      - status_right
+      - status_left
+      - camera_wrist_right
+      - camera_wrist_left
+      - camera_chest
+      - camera_waist

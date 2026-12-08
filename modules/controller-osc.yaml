@@ -1,0 +1,22 @@
+# CONTROLLER=osc (rarm-osc). See src/rarm/nodes/osc.py for its parameters.
+# Interface shared by all controller-*.yaml modules: keep them in sync.
+# `path: ../x` resolves to `x` on PATH: dora resolves module paths relative to the
+# module file (https://github.com/dora-rs/dora/issues/3826).
+module:
+  name: controller-osc
+  inputs:
+    - state_right
+    - state_left
+  outputs:
+    - position_right
+    - position_left
+
+nodes:
+  - id: osc
+    path: ../rarm-osc
+    inputs:
+      state_right: _mod/state_right
+      state_left: _mod/state_left
+    outputs:
+      - position_right
+      - position_left

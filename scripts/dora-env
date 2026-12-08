@@ -1,0 +1,60 @@
+#!/usr/bin/env python3
+"""Run a dora command on a dataflow, with env vars expanded in `module:` paths.
+
+dora expands env vars in `env:` values but not in `module:` paths
+(https://github.com/dora-rs/dora/issues/3805). This expands `$VAR`, `${VAR}`
+and `${VAR:-default}` on `module:` lines, writes `.<name>.expanded.yaml` next
+to the dataflow (so relative paths still resolve), and execs dora on it:
+
+    ROBOT=sim CONTROLLER=osc scripts/dora-env run dataflow.yaml
+
+Run it inside the project env (`uv run scripts/dora-env ...` or an activated
+.venv) so `dora` and the rarm-* nodes are on PATH.
+"""
+
+import os
+import re
+import sys
+from pathlib import Path
+
+MODULE_LINE = re.compile(r"^(\s*(?:-\s+)?module:\s*)(.*)$")
+VARIABLE = re.compile(r"\$(?:\{(\w+)(?::-([^}]*))?\}|(\w+))")
+
+
+def substitute(match: re.Match) -> str:
+    name, default = match.group(1) or match.group(3), match.group(2)
+    value = os.environ.get(name)
+    if value:
+        return value
+    if default is not None:
+        return default
+    sys.exit(f"dora-env: environment variable {name} isn't set")
+
+
+def expand(text: str) -> str:
+    out = []
+    for line in text.splitlines(keepends=True):
+        m = MODULE_LINE.match(line)
+        if m:
+            line = m.group(1) + VARIABLE.sub(substitute, m.group(2)) + line[m.end():]
+        out.append(line)
+    return "".join(out)
+
+
+def main() -> None:
+    args = sys.argv[1:]
+    idx = next(
+        (i for i, a in enumerate(args) if a.endswith((".yml", ".yaml")) and Path(a).is_file()),
+        None,
+    )
+    if not args or idx is None:
+        sys.exit("usage: dora-env <dora command> <dataflow.yaml> [args...]")
+    dataflow = Path(args[idx])
+    expanded = dataflow.with_name(f".{dataflow.stem}.expanded{dataflow.suffix}")
+    expanded.write_text(expand(dataflow.read_text()))
+    args[idx] = str(expanded)
+    os.execvp("dora", ["dora", *args])
+
+
+if __name__ == "__main__":
+    main()

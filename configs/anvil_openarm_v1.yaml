@@ -1,0 +1,82 @@
+# openarm-driver configuration for an Anvil OpenArm v1 (bimanual), used by
+# dora-openarm in modules/robot-real.yaml.
+#
+# !! UNVERIFIED ON HARDWARE. Check every section against your arm before the
+# !! first powered run, ideally with the arms clear of everything and one hand
+# !! on the e-stop. Structure follows openarm-driver's bundled openarm_pedestal.yaml.
+#
+# Sources:
+#   joint_limits         Anvil MJCF/URDF (third_party/anvil-hw/openarm-v1)
+#   motor_config         OpenArm v1 (enactic openarm_ros2 v10 hardware)
+#   control_gains        OpenArm v1 (enactic openarm_ros2 v10 hardware)
+#   gripper              OpenArm v1 mapping: 0 rad = closed, -1.0472 rad = open
+#                        (same on both arms; enactic's v2 configs mirror the
+#                        left gripper, which would stop a v1 left gripper opening)
+
+# [min, max] rad, joints 1-7 then the gripper motor.
+joint_limits:
+  right_arm:
+    - [-2.4435, 2.4435]     # joint1
+    - [-0.1745, 3.3161]     # joint2
+    - [-1.5708, 1.5708]     # joint3
+    - [0.0, 2.44346]        # joint4
+    - [-1.5708, 1.5708]     # joint5
+    - [-0.785398, 0.785398] # joint6
+    - [-1.5708, 1.5708]     # joint7
+    - [-1.0472, 0.0]        # gripper
+  left_arm:
+    - [-2.4435, 2.4435]     # joint1
+    - [-3.3161, 0.1745]     # joint2
+    - [-1.5708, 1.5708]     # joint3
+    - [0.0, 2.44346]        # joint4
+    - [-1.5708, 1.5708]     # joint5
+    - [-0.785398, 0.785398] # joint6
+    - [-1.5708, 1.5708]     # joint7
+    - [-1.0472, 0.0]        # gripper
+
+# Zero offsets: assumes the motors' zero was set with the arm in the model's
+# zero pose (openarm-can zero-position calibration).
+joint_offsets:
+  right_arm: [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+  left_arm: [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+
+# Largest accepted single-command jump (rad); bigger jumps latch a safety stop.
+joint_delta_position_limits: [0.5, 0.5, 0.5, 0.5, 0.8, 0.8, 0.8, 1.5]
+
+# Command velocity limits (rad/s). Deliberately conservative for bring-up.
+joint_velocity_limits: [1.5, 1.5, 2.0, 2.0, 3.0, 3.0, 3.0, 10.0]
+
+can_interface:
+  right_arm: "can0"
+  left_arm: "can1"
+
+motor_config:
+  types: ['DM8009', 'DM8009', 'DM4340', 'DM4340', 'DM4310', 'DM4310', 'DM4310', 'DM4310']
+  send_ids: [0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x07, 0x08]
+  recv_ids: [0x11, 0x12, 0x13, 0x14, 0x15, 0x16, 0x17, 0x18]
+
+# v1 ran the gripper in MIT mode (kp 5, kd 0.1), so do the same here.
+gripper_posforce: false
+
+control_gains:
+  kps: [70.0, 70.0, 70.0, 60.0, 10.0, 10.0, 10.0, 5.0]
+  kds: [2.75, 2.5, 2.0, 2.0, 0.7, 0.6, 0.5, 0.1]
+
+# The driver moves here on start (2 s) and on stop. Matches rarm.robot.HOME.
+start:
+  moves:
+    - name: "home"
+      position:
+        right_arm: [0.0, 0.0, 0.0, 1.5707963267948966, 0.0, 0.0, 0.0, -0.4]
+        left_arm: [0.0, 0.0, 0.0, 1.5707963267948966, 0.0, 0.0, 0.0, -0.4]
+      hz: 50
+      duration: 3
+
+stop:
+  moves:
+    - name: "home"
+      position:
+        right_arm: [0.0, 0.0, 0.0, 1.5707963267948966, 0.0, 0.0, 0.0, 0.0]
+        left_arm: [0.0, 0.0, 0.0, 1.5707963267948966, 0.0, 0.0, 0.0, 0.0]
+      hz: 50
+      duration: 3

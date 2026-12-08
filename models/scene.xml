@@ -1,0 +1,67 @@
+<!--
+  Simulation scene for the Anvil OpenArm v1.
+
+  Anvil's MJCF (third_party/anvil-hw) is a bare robot model. This file attaches
+  it unchanged and adds what a simulation needs: floor, lights, a table,
+  position actuators that mimic the motors' PD servo, and offscreen buffer
+  size for camera rendering. Joint names are Anvil's (right_joint_1, ...).
+-->
+<mujoco model="rarm_openarm_v1">
+  <compiler angle="radian"/>
+  <option timestep="0.002" integrator="implicitfast"/>
+
+  <visual>
+    <global offwidth="1280" offheight="720"/>
+    <headlight diffuse="0.6 0.6 0.6" ambient="0.3 0.3 0.3" specular="0 0 0"/>
+    <rgba haze="0.15 0.25 0.35 1"/>
+  </visual>
+
+  <asset>
+    <model name="openarm" file="../third_party/anvil-hw/openarm-v1/openarm-v1.xml"/>
+    <texture type="skybox" builtin="gradient" rgb1="0.3 0.5 0.7" rgb2="0 0 0" width="512" height="3072"/>
+    <texture type="2d" name="groundplane" builtin="checker" mark="edge" rgb1="0.2 0.3 0.4"
+             rgb2="0.1 0.2 0.3" markrgb="0.8 0.8 0.8" width="300" height="300"/>
+    <material name="groundplane" texture="groundplane" texuniform="true" texrepeat="5 5" reflectance="0.2"/>
+  </asset>
+
+  <default>
+    <!-- Gains roughly match the sim tuning of enactic's v1 model. -->
+    <default class="big"><position kp="230" kv="2.7"/></default>
+    <default class="mid"><position kp="190" kv="2.2"/></default>
+    <default class="small"><position kp="30" kv="1.5"/></default>
+    <default class="finger"><position kp="2000" kv="60"/></default>
+  </default>
+
+  <worldbody>
+    <light pos="0 0 3" dir="0 0 -1" directional="true"/>
+    <geom name="floor" size="0 0 0.05" type="plane" material="groundplane"/>
+    <body name="table" pos="0.55 0 0.35">
+      <geom type="box" size="0.3 0.5 0.02" rgba="0.6 0.5 0.4 1"/>
+    </body>
+    <body name="cube" pos="0.45 -0.15 0.395">
+      <freejoint/>
+      <geom type="box" size="0.02 0.02 0.02" rgba="0.8 0.2 0.2 1" mass="0.05"/>
+    </body>
+    <attach model="openarm" prefix=""/>
+  </worldbody>
+
+  <actuator>
+    <position name="right_joint_1_pos" joint="right_joint_1" class="big" ctrlrange="-2.4435 2.4435"/>
+    <position name="right_joint_2_pos" joint="right_joint_2" class="big" ctrlrange="-0.1745 3.3161"/>
+    <position name="right_joint_3_pos" joint="right_joint_3" class="mid" ctrlrange="-1.5708 1.5708"/>
+    <position name="right_joint_4_pos" joint="right_joint_4" class="mid" ctrlrange="0 2.44346"/>
+    <position name="right_joint_5_pos" joint="right_joint_5" class="small" ctrlrange="-1.5708 1.5708"/>
+    <position name="right_joint_6_pos" joint="right_joint_6" class="small" ctrlrange="-0.785398 0.785398"/>
+    <position name="right_joint_7_pos" joint="right_joint_7" class="small" ctrlrange="-1.5708 1.5708"/>
+    <position name="right_gripper_pos" joint="right_finger_joint1" class="finger" ctrlrange="0 0.05"/>
+
+    <position name="left_joint_1_pos" joint="left_joint_1" class="big" ctrlrange="-2.4435 2.4435"/>
+    <position name="left_joint_2_pos" joint="left_joint_2" class="big" ctrlrange="-3.3161 0.1745"/>
+    <position name="left_joint_3_pos" joint="left_joint_3" class="mid" ctrlrange="-1.5708 1.5708"/>
+    <position name="left_joint_4_pos" joint="left_joint_4" class="mid" ctrlrange="0 2.44346"/>
+    <position name="left_joint_5_pos" joint="left_joint_5" class="small" ctrlrange="-1.5708 1.5708"/>
+    <position name="left_joint_6_pos" joint="left_joint_6" class="small" ctrlrange="-0.785398 0.785398"/>
+    <position name="left_joint_7_pos" joint="left_joint_7" class="small" ctrlrange="-1.5708 1.5708"/>
+    <position name="left_gripper_pos" joint="left_finger_joint1" class="finger" ctrlrange="0 0.05"/>
+  </actuator>
+</mujoco>
