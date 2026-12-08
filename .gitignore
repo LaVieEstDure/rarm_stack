@@ -328,3 +328,7 @@ tags
 .history
 .ionide
 
+
+# pixi environments
+.pixi/*
+!.pixi/config.toml

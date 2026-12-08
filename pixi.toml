@@ -1,56 +1,65 @@
 [workspace]
-name = "rarm_ws"
-version = "0.1.0"
-description = "ROS 2 workspace for Rarmstack, installed via robostack."
-authors = ["Raghav Mishra"]
-channels = ["robostack-humble", "conda-forge"]
+name = "rarm_stack"
+channels = ["https://prefix.dev/robostack-humble", "https://prefix.dev/conda-forge"]
 platforms = ["linux-64"]
-preview = ["pixi-build"]
-
-[target.unix.activation]
-# For activation scripts, we use bash for Unix-like systems
-scripts = ["ros_ws/install/setup.sh"]
 
 [dependencies]
-# ROS 2 Humble desktop: rclpy, rclcpp, rviz2, rqt, tf2, turtlesim, etc.
-ros-humble-desktop = ">=0.10.0,<0.11"
-
-# Build toolchain for colcon / ament packages.
-colcon-common-extensions = ">=0.3.0,<0.4"
-compilers = "*"
-cmake = "*"
+# Base ROS dependencies
+ros-humble-ros-base = "*"
 pkg-config = "*"
+compilers = "*"
 make = "*"
 ninja = "*"
+ros-humble-ros2cli = "*"
 
-# openarm deps
+# Build tools
+colcon-common-extensions = "*"
+cmake = "<4"
+
+# Workspace dependencies
+pytest = "*"
 ros-humble-ament-cmake = "*"
+ros-humble-ament-cmake-pytest = "*"
+ros-humble-ament-copyright = "*"
+ros-humble-ament-flake8 = "*"
+ros-humble-ament-lint-auto = "*"
+ros-humble-ament-lint-common = "*"
+ros-humble-ament-pep257 = "*"
 ros-humble-controller-manager = "*"
-ros-humble-gripper-controllers = "*"
 ros-humble-hardware-interface = "*"
-ros-humble-joint-state-broadcaster = "*"
-ros-humble-joint-trajectory-controller = "*"
-ros-humble-xacro = "*"
+ros-humble-joint-state-publisher = "*"
 ros-humble-joint-state-publisher-gui = "*"
-ros-humble-ros2-control-test-assets = "*"
 ros-humble-moveit-configs-utils = "*"
+ros-humble-moveit-kinematics = "*"
+ros-humble-moveit-planners = "*"
 ros-humble-moveit-ros-move-group = "*"
 ros-humble-moveit-ros-visualization = "*"
-ros-humble-moveit-planners-ompl = "*"
-ros-humble-moveit-planners = "*"
-ros-humble-pilz-industrial-motion-planner = "*"
-ros-humble-moveit-ros-perception = "*"
+ros-humble-moveit-setup-assistant = "*"
 ros-humble-moveit-simple-controller-manager = "*"
+ros-humble-pluginlib = "*"
+ros-humble-rclcpp = "*"
+ros-humble-realsense2-description = "*"
+ros-humble-robot-state-publisher = "*"
+ros-humble-ros-gz = "*"
+ros-humble-ros2-control-test-assets = "*"
+ros-humble-ros2-controllers = "*"
+ros-humble-rviz-common = "*"
+ros-humble-rviz-default-plugins = "*"
+ros-humble-rviz2 = "*"
+ros-humble-tf2-ros = "*"
+ros-humble-xacro = "*"
+mujoco-python = ">=3.6.0,<4"
 
-rarm_osc = { path = "./ros_ws/src/rarm_osc/" }
-# ros-humble-openarm-can = { path = "./ros_ws/src/openarm_can/package.xml" }
-# ros-humble-openarm-description = { path = "./ros_ws/src/openarm_description/package.xml" }
-# # ros-humble-openarm = { path = "./ros_ws/src/openarm_ros2/openarm/package.xml" }
-# ros-humble-openarm-bringup = { path = "./ros_ws/src/openarm_ros2/openarm_bringup/package.xml" }
-# ros-humble-openarm-bimanual-moveit-config = { path = "./ros_ws/src/openarm_ros2/openarm_bimanual_moveit_config/package.xml" }
-# ros-humble-openarm-hardware = { path = "./package_configs/openarm_hardware/" }
 
+# Workspace dependencies
+nlohmann_json = "*"
 
 [tasks]
-# build-openarm-can = "pixi build --path ./ros_ws/src/openarm_can"
-build = { cmd = "colcon build --symlink-install", cwd = "ros_ws" }
+build = {cmd = "colcon build", description = "Build the ROS workspace"}
+test = {cmd = "colcon test", description = "Run tests for the workspace"}
+clean = {cmd = "rm -rf build install log", description = "Clean build artifacts (build, install, log directories)"}
+
+# Scripts to source on environment activation, found after first colcon build.
+
+[activation]
+scripts = ["install/setup.bash"]
